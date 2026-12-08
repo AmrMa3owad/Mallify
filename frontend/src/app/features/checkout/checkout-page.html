@@ -1,0 +1,76 @@
+<h1>Checkout</h1>
+
+@if (cart.isEmpty()) {
+  <app-empty-state
+    icon="cart"
+    title="Your cart is empty"
+    message="Add some products before checking out."
+  >
+    <a routerLink="/products" class="btn btn-primary">Browse products</a>
+  </app-empty-state>
+} @else {
+  <div class="layout">
+    <form class="card" [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+      <h2>Delivery address</h2>
+      <div class="form-grid">
+        <label class="field full">
+          <span>Full name</span>
+          <input formControlName="fullName" autocomplete="name" />
+          <app-field-error [control]="form.controls.fullName" label="Full name" />
+        </label>
+        <label class="field full">
+          <span>Address</span>
+          <input formControlName="addressLine" autocomplete="street-address" />
+          <app-field-error [control]="form.controls.addressLine" label="Address" />
+        </label>
+        <label class="field">
+          <span>City</span>
+          <input formControlName="city" autocomplete="address-level2" />
+          <app-field-error [control]="form.controls.city" label="City" />
+        </label>
+        <label class="field">
+          <span>Postal code</span>
+          <input formControlName="postalCode" autocomplete="postal-code" />
+          <app-field-error [control]="form.controls.postalCode" label="Postal code" />
+        </label>
+        <label class="field">
+          <span>Country</span>
+          <input formControlName="country" autocomplete="country-name" />
+          <app-field-error [control]="form.controls.country" label="Country" />
+        </label>
+        <label class="field">
+          <span>Phone</span>
+          <input formControlName="phone" type="tel" autocomplete="tel" />
+          <app-field-error [control]="form.controls.phone" label="Phone" />
+        </label>
+      </div>
+
+      <h2>Payment</h2>
+      <p class="payment">Pay on delivery. No card details are needed to place this order.</p>
+
+      @if (error(); as message) {
+        <p class="alert alert-error" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="submitting()">
+        {{ submitting() ? 'Placing order…' : 'Place order · ' + (cart.subtotal() | money) }}
+      </button>
+    </form>
+
+    <aside class="card summary">
+      <h2>Your order</h2>
+      <ul>
+        @for (line of cart.lines(); track line.productId) {
+          <li>
+            <span>{{ line.quantity }} × {{ line.name }}</span>
+            <strong>{{ line.unitPrice * line.quantity | money }}</strong>
+          </li>
+        }
+      </ul>
+      <div class="total">
+        <span>Total</span><strong>{{ cart.subtotal() | money }}</strong>
+      </div>
+      <a routerLink="/cart" class="btn btn-ghost btn-sm">Edit cart</a>
+    </aside>
+  </div>
+}

@@ -1,0 +1,100 @@
+<a [routerLink]="auth.isAdmin() ? '/admin/orders' : '/orders'" class="back">
+  <app-icon name="arrowLeft" [size]="16" /> {{ auth.isAdmin() ? 'All orders' : 'My orders' }}
+</a>
+
+@if (order.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" (retry)="order.reload()" />
+    }
+    @case ('ready') {
+      @let item = state.data;
+      <div class="head">
+        <div>
+          <h1>Order #{{ item.id | shortId }}</h1>
+          <span class="muted">Placed {{ item.placedAtUtc | localDate: 'dateTime' }}</span>
+        </div>
+        <app-order-status-badge [status]="item.status" />
+      </div>
+
+      @if (item.status === 'Cancelled') {
+        <p class="alert">This order was cancelled.</p>
+      } @else {
+        <ol class="progress" aria-label="Order progress">
+          @for (step of steps; track step; let index = $index) {
+            <li
+              [class.done]="index <= stepIndex()"
+              [attr.aria-current]="index === stepIndex() ? 'step' : null"
+            >
+              <span class="dot">
+                @if (index <= stepIndex()) {
+                  <app-icon name="check" [size]="14" />
+                }
+              </span>
+              {{ step }}
+            </li>
+          }
+        </ol>
+      }
+
+      <div class="layout">
+        <section class="card">
+          <h2>Items</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th class="num">Price</th>
+                <th class="num">Qty</th>
+                <th class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of item.items; track line.productId) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/products', line.productId]">{{ line.productName }}</a>
+                  </td>
+                  <td class="num">{{ line.unitPrice | money }}</td>
+                  <td class="num">{{ line.quantity }}</td>
+                  <td class="num">{{ line.lineTotal | money }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3">Total</td>
+                <td class="num">{{ item.total | money }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+
+        <aside class="card">
+          <h2>Delivery address</h2>
+          @let address = item.shippingAddress;
+          <address>
+            {{ address.fullName }}<br />
+            {{ address.addressLine }}<br />
+            {{ address.postalCode }} {{ address.city }}<br />
+            {{ address.country }}<br />
+            {{ address.phone }}
+          </address>
+          @if (item.canCancel && item.customerId === auth.user()?.id) {
+            <button
+              type="button"
+              class="btn btn-danger-outline btn-block"
+              [disabled]="cancelling()"
+              (click)="cancel(item)"
+            >
+              {{ cancelling() ? 'Cancelling…' : 'Cancel order' }}
+            </button>
+          }
+        </aside>
+      </div>
+    }
+  }
+}

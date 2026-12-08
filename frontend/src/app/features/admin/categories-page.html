@@ -1,0 +1,95 @@
+<div class="page-head"><h1>Categories</h1></div>
+
+<div class="split">
+  <div>
+    @if (categories.state(); as state) {
+      @switch (state.status) {
+        @case ('loading') {
+          <app-loading />
+        }
+        @case ('error') {
+          <app-error-state [message]="state.message" (retry)="categories.reload()" />
+        }
+        @case ('ready') {
+          <div class="card table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th class="num">Products</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (category of state.data; track category.id) {
+                  <tr>
+                    <td>
+                      <a routerLink="/products" [queryParams]="{ category: category.id }">{{
+                        category.name
+                      }}</a>
+                    </td>
+                    <td class="muted">{{ category.description }}</td>
+                    <td class="num">{{ category.productCount }}</td>
+                    <td>
+                      <div class="actions">
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-icon"
+                          (click)="edit(category)"
+                          [attr.aria-label]="'Edit ' + category.name"
+                        >
+                          <app-icon name="edit" [size]="18" />
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-ghost btn-icon danger"
+                          (click)="delete(category)"
+                          [disabled]="category.productCount > 0"
+                          [title]="
+                            category.productCount > 0
+                              ? 'Move or delete its products first'
+                              : 'Delete'
+                          "
+                          [attr.aria-label]="'Delete ' + category.name"
+                        >
+                          <app-icon name="trash" [size]="18" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="4" class="muted">No categories yet.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+  </div>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ editing() ? 'Edit category' : 'New category' }}</h2>
+    <label class="field">
+      <span>Name</span>
+      <input formControlName="name" />
+      <app-field-error [control]="form.controls.name" label="Name" />
+    </label>
+    <label class="field">
+      <span>Description <span class="muted">(optional)</span></span>
+      <textarea formControlName="description" rows="3"></textarea>
+      <app-field-error [control]="form.controls.description" label="Description" />
+    </label>
+    <div class="buttons">
+      @if (editing()) {
+        <button type="button" class="btn btn-ghost" (click)="resetForm()">Cancel</button>
+      }
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ editing() ? 'Save changes' : 'Add category' }}
+      </button>
+    </div>
+  </form>
+</div>

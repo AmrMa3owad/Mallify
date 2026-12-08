@@ -1,0 +1,91 @@
+<div class="page-head"><h1>Dashboard</h1></div>
+
+@if (dashboard.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" (retry)="dashboard.reload()" />
+    }
+    @case ('ready') {
+      @let data = state.data;
+      <div class="stats">
+        <div class="stat card">
+          <app-icon name="dollar" /><span class="muted"
+            >Revenue <small>(excl. cancelled)</small></span
+          ><strong>{{ data.revenue | money }}</strong>
+        </div>
+        <div class="stat card">
+          <app-icon name="receipt" /><span class="muted"
+            >Orders <small>(excl. cancelled)</small></span
+          ><strong>{{ data.orderCount }}</strong>
+        </div>
+        <div class="stat card">
+          <app-icon name="box" /><span class="muted">Products</span
+          ><strong>{{ data.productCount }}</strong>
+        </div>
+        <div class="stat card">
+          <app-icon name="users" /><span class="muted">Customers</span
+          ><strong>{{ data.customerCount }}</strong>
+        </div>
+      </div>
+
+      <div class="panels">
+        <section class="card">
+          <div class="panel-head">
+            <h2>Recent orders</h2>
+            <a routerLink="/admin/orders">View all</a>
+          </div>
+          @if (data.recentOrders.length === 0) {
+            <p class="muted">No orders yet.</p>
+          } @else {
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th class="num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of data.recentOrders; track order.id) {
+                  <tr>
+                    <td>
+                      <a [routerLink]="['/orders', order.id]">#{{ order.id | shortId }}</a>
+                    </td>
+                    <td>{{ order.shippingAddress.fullName }}</td>
+                    <td>{{ order.placedAtUtc | localDate }}</td>
+                    <td><app-order-status-badge [status]="order.status" /></td>
+                    <td class="num">{{ order.total | money }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </section>
+
+        <section class="card">
+          <div class="panel-head">
+            <h2>Low stock</h2>
+            <a routerLink="/admin/products">Manage</a>
+          </div>
+          @if (data.lowStockProducts.length === 0) {
+            <p class="muted">Every product is well stocked.</p>
+          } @else {
+            <ul class="low-stock">
+              @for (product of data.lowStockProducts; track product.id) {
+                <li>
+                  <a [routerLink]="['/admin/products', product.id, 'edit']">{{ product.name }}</a>
+                  <app-stock-badge [quantity]="product.stockQuantity" />
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+    }
+  }
+}

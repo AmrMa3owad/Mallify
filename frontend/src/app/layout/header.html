@@ -1,0 +1,58 @@
+<header>
+  <div class="container bar">
+    <a routerLink="/" class="logo" aria-label="Home">
+      @if (brand().logoUrl; as logoUrl) {
+        <img [src]="logoUrl" [alt]="brand().name" />
+      } @else {
+        <span class="mark">{{ brand().name.charAt(0) }}</span>
+        <span class="wordmark">{{ brand().name }}</span>
+      }
+    </a>
+
+    <form class="search" role="search" (ngSubmit)="search()">
+      <app-icon name="search" [size]="18" />
+      <input
+        type="search"
+        name="q"
+        placeholder="Search products…"
+        aria-label="Search products"
+        [(ngModel)]="searchTerm"
+      />
+    </form>
+
+    <button
+      type="button"
+      class="menu-toggle btn btn-ghost"
+      (click)="menuOpen.set(!menuOpen())"
+      [attr.aria-expanded]="menuOpen()"
+      aria-label="Menu"
+    >
+      <app-icon name="menu" />
+    </button>
+
+    <nav [class.open]="menuOpen()">
+      <a routerLink="/products" routerLinkActive="active">Shop</a>
+      @if (auth.isSignedIn()) {
+        <a routerLink="/orders" routerLinkActive="active">My orders</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active">Admin</a>
+        }
+        <span class="user" [title]="auth.user()?.email">
+          <app-icon name="user" [size]="18" /> {{ auth.user()?.fullName }}
+        </span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">
+          <app-icon name="logout" [size]="16" /> Sign out
+        </button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active">Sign in</a>
+        <a routerLink="/register" class="btn btn-outline btn-sm">Create account</a>
+      }
+      <a routerLink="/cart" class="cart" routerLinkActive="active" aria-label="Cart">
+        <app-icon name="cart" />
+        @if (cart.itemCount() > 0) {
+          <span class="count">{{ cart.itemCount() }}</span>
+        }
+      </a>
+    </nav>
+  </div>
+</header>

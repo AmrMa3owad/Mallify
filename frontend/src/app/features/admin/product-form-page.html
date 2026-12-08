@@ -1,0 +1,73 @@
+<a routerLink="/admin/products" class="back"><app-icon name="arrowLeft" [size]="16" /> Products</a>
+<h1>{{ id() ? 'Edit product' : 'New product' }}</h1>
+
+@if (loading()) {
+  <app-loading />
+} @else {
+  <div class="layout">
+    <form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="form-grid">
+        <label class="field full">
+          <span>Name</span>
+          <input formControlName="name" />
+          <app-field-error [control]="form.controls.name" label="Name" />
+        </label>
+        <label class="field full">
+          <span>Description</span>
+          <textarea formControlName="description" rows="5"></textarea>
+          <app-field-error [control]="form.controls.description" label="Description" />
+        </label>
+        <label class="field">
+          <span>Price</span>
+          <input type="number" formControlName="price" min="0.01" step="0.01" />
+          <app-field-error [control]="form.controls.price" label="Price" />
+        </label>
+        <label class="field">
+          <span>Stock quantity</span>
+          <input type="number" formControlName="stockQuantity" min="0" step="1" />
+          <app-field-error [control]="form.controls.stockQuantity" label="Stock quantity" />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select formControlName="categoryId">
+            <option value="" disabled>Choose a category</option>
+            @for (category of categories(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          <app-field-error [control]="form.controls.categoryId" label="Category" />
+        </label>
+        <label class="field">
+          <span>Image URL <span class="muted">(optional)</span></span>
+          <input type="url" formControlName="imageUrl" placeholder="https://…" />
+          <app-field-error [control]="form.controls.imageUrl" label="Image URL" />
+        </label>
+        <label class="checkbox full">
+          <input type="checkbox" formControlName="isActive" />
+          Visible in the store
+        </label>
+      </div>
+
+      @if (error(); as message) {
+        <p class="alert alert-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="buttons">
+        <a routerLink="/admin/products" class="btn btn-ghost">Cancel</a>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save product' }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="card preview">
+      <span class="eyebrow">Preview</span>
+      <app-product-image
+        [name]="preview().name || 'New product'"
+        [imageUrl]="preview().imageUrl || null"
+        [categoryName]="previewCategory()"
+      />
+      <strong>{{ preview().name || 'Product name' }}</strong>
+    </aside>
+  </div>
+}

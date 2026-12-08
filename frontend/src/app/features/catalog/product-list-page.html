@@ -1,0 +1,139 @@
+<div class="layout">
+  <aside class="filters" aria-label="Filters">
+    <section>
+      <h3>Categories</h3>
+      @if (categories.state(); as state) {
+        @if (state.status === 'ready') {
+          <ul>
+            <li>
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ category: null, page: null }"
+                queryParamsHandling="merge"
+                [class.active]="!category()"
+                >All products</a
+              >
+            </li>
+            @for (item of state.data; track item.id) {
+              <li>
+                <a
+                  [routerLink]="[]"
+                  [queryParams]="{ category: item.id, page: null }"
+                  queryParamsHandling="merge"
+                  [class.active]="item.id === category()"
+                >
+                  {{ item.name }} <span class="muted">{{ item.productCount }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+
+    <section>
+      <h3>Price</h3>
+      <form class="price" (ngSubmit)="applyPrice()">
+        <input
+          type="number"
+          name="min"
+          min="0"
+          placeholder="Min"
+          aria-label="Minimum price"
+          [ngModel]="minPrice()"
+          (ngModelChange)="minPrice.set($event)"
+        />
+        <span>–</span>
+        <input
+          type="number"
+          name="max"
+          min="0"
+          placeholder="Max"
+          aria-label="Maximum price"
+          [ngModel]="maxPrice()"
+          (ngModelChange)="maxPrice.set($event)"
+        />
+        <button type="submit" class="btn btn-outline btn-sm">Go</button>
+      </form>
+    </section>
+
+    <section>
+      <label class="checkbox">
+        <input
+          type="checkbox"
+          [checked]="inStock() === 'true'"
+          (change)="updateFilters({ inStock: $any($event.target).checked ? 'true' : null })"
+        />
+        In stock only
+      </label>
+    </section>
+
+    @if (hasFilters()) {
+      <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">
+        Clear all filters
+      </button>
+    }
+  </aside>
+
+  <div class="results">
+    <div class="toolbar">
+      <div>
+        <h1>{{ q() ? 'Results for “' + q() + '”' : heading() }}</h1>
+        @if (products.state(); as state) {
+          @if (state.status === 'ready') {
+            <span class="muted"
+              >{{ state.data.totalCount }}
+              {{ state.data.totalCount === 1 ? 'product' : 'products' }}</span
+            >
+          }
+        }
+      </div>
+      <label class="sort">
+        <span class="muted">Sort by</span>
+        <select
+          [value]="query().sort"
+          (change)="updateFilters({ sort: $any($event.target).value })"
+        >
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (products.state(); as state) {
+      @switch (state.status) {
+        @case ('loading') {
+          <app-loading />
+        }
+        @case ('error') {
+          <app-error-state [message]="state.message" (retry)="products.reload()" />
+        }
+        @case ('ready') {
+          @if (state.data.items.length === 0) {
+            <app-empty-state
+              icon="search"
+              title="No products found"
+              message="Try a different search or remove some filters."
+            >
+              <button type="button" class="btn btn-outline" (click)="clearFilters()">
+                Clear filters
+              </button>
+            </app-empty-state>
+          } @else {
+            <div class="product-grid">
+              @for (product of state.data.items; track product.id) {
+                <app-product-card [product]="product" />
+              }
+            </div>
+            <app-pagination
+              [page]="state.data.page"
+              [totalPages]="state.data.totalPages"
+              (pageChange)="goToPage($event)"
+            />
+          }
+        }
+      }
+    }
+  </div>
+</div>

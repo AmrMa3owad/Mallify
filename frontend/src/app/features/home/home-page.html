@@ -1,0 +1,87 @@
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">Welcome to {{ brand().name }}</span>
+    <h1>{{ brand().tagline }}</h1>
+    <p>{{ brand().description }}</p>
+    <div class="actions">
+      <a routerLink="/products" class="btn btn-primary btn-lg"
+        >Start shopping <app-icon name="arrowRight" [size]="18"
+      /></a>
+      <a routerLink="/register" class="btn btn-outline btn-lg">Create an account</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="blob one"></div>
+    <div class="blob two"></div>
+    <div class="card-float">
+      <app-icon name="tag" [size]="28" /><span>New arrivals every week</span>
+    </div>
+  </div>
+</section>
+
+<section class="perks">
+  @for (perk of perks; track perk.title) {
+    <div class="perk">
+      <app-icon [name]="perk.icon" [size]="24" />
+      <div>
+        <strong>{{ perk.title }}</strong>
+        <p class="muted">{{ perk.text }}</p>
+      </div>
+    </div>
+  }
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>Shop by category</h2>
+    <a routerLink="/products">View all <app-icon name="arrowRight" [size]="16" /></a>
+  </div>
+  @if (categories.state(); as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <app-loading />
+      }
+      @case ('error') {
+        <app-error-state [message]="state.message" (retry)="categories.reload()" />
+      }
+      @case ('ready') {
+        <div class="categories">
+          @for (category of state.data; track category.id) {
+            <a
+              class="category"
+              [routerLink]="['/products']"
+              [queryParams]="{ category: category.id }"
+            >
+              <strong>{{ category.name }}</strong>
+              <span class="muted">{{ category.productCount }} products</span>
+            </a>
+          }
+        </div>
+      }
+    }
+  }
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>New arrivals</h2>
+    <a routerLink="/products">See everything <app-icon name="arrowRight" [size]="16" /></a>
+  </div>
+  @if (newArrivals.state(); as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <app-loading />
+      }
+      @case ('error') {
+        <app-error-state [message]="state.message" (retry)="newArrivals.reload()" />
+      }
+      @case ('ready') {
+        <div class="product-grid">
+          @for (product of state.data.items; track product.id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      }
+    }
+  }
+</section>

@@ -1,0 +1,41 @@
+<div class="card">
+  <h1>Create your account</h1>
+  <p class="muted lead">It only takes a minute.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label class="field">
+      <span>Full name</span>
+      <input formControlName="fullName" autocomplete="name" />
+      <app-field-error [control]="form.controls.fullName" label="Full name" />
+    </label>
+    <label class="field">
+      <span>Email</span>
+      <input type="email" formControlName="email" autocomplete="email" />
+      <app-field-error [control]="form.controls.email" label="Email" />
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input type="password" formControlName="password" autocomplete="new-password" />
+      <small class="muted">At least {{ minPasswordLength }} characters.</small>
+      <app-field-error [control]="form.controls.password" label="Password" />
+    </label>
+    <label class="field">
+      <span>Confirm password</span>
+      <input type="password" formControlName="confirmPassword" autocomplete="new-password" />
+      <app-field-error [control]="form.controls.confirmPassword" label="Password confirmation" />
+    </label>
+
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+
+    <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Creating account…' : 'Create account' }}
+    </button>
+  </form>
+
+  <p class="switch muted">
+    Already have an account?
+    <a routerLink="/login" [queryParams]="{ returnUrl: returnUrl() }">Sign in</a>
+  </p>
+</div>

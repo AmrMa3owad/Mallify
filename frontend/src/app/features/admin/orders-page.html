@@ -1,0 +1,99 @@
+<div class="page-head"><h1>Orders</h1></div>
+
+<div class="tabs" role="tablist" aria-label="Filter by status">
+  <button
+    type="button"
+    class="btn btn-sm"
+    role="tab"
+    [attr.aria-selected]="!status()"
+    [class.btn-primary]="!status()"
+    [class.btn-ghost]="status()"
+    (click)="filterBy(undefined)"
+  >
+    All
+  </button>
+  @for (option of statuses; track option) {
+    <button
+      type="button"
+      class="btn btn-sm"
+      role="tab"
+      [attr.aria-selected]="status() === option"
+      [class.btn-primary]="status() === option"
+      [class.btn-ghost]="status() !== option"
+      (click)="filterBy(option)"
+    >
+      {{ option }}
+    </button>
+  }
+</div>
+
+@if (orders.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" (retry)="orders.reload()" />
+    }
+    @case ('ready') {
+      @if (state.data.items.length === 0) {
+        <app-empty-state icon="receipt" title="No orders" message="No orders match this filter." />
+      } @else {
+        <div class="card table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Placed</th>
+                <th>Customer</th>
+                <th class="num">Items</th>
+                <th class="num">Total</th>
+                <th>Status</th>
+                <th>Move to</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of state.data.items; track order.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/orders', order.id]">#{{ order.id | shortId }}</a>
+                  </td>
+                  <td>{{ order.placedAtUtc | localDate: 'dateTime' }}</td>
+                  <td>
+                    {{ order.shippingAddress.fullName }}<br /><span class="muted"
+                      >{{ order.shippingAddress.city }}, {{ order.shippingAddress.country }}</span
+                    >
+                  </td>
+                  <td class="num">{{ order.items.length }}</td>
+                  <td class="num">{{ order.total | money }}</td>
+                  <td><app-order-status-badge [status]="order.status" /></td>
+                  <td>
+                    @if (nextStatuses[order.status].length > 0) {
+                      <select
+                        [disabled]="updating() === order.id"
+                        aria-label="Change status"
+                        (change)="changeStatus(order, $any($event.target).value)"
+                      >
+                        <option value="" selected disabled>Choose…</option>
+                        @for (next of nextStatuses[order.status]; track next) {
+                          <option [value]="next">{{ next }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <span class="muted">Final</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="state.data.page"
+          [totalPages]="state.data.totalPages"
+          (pageChange)="page.set($event)"
+        />
+      }
+    }
+  }
+}

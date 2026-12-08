@@ -1,0 +1,94 @@
+<div class="page-head">
+  <h1>Products</h1>
+  <a routerLink="/admin/products/new" class="btn btn-primary"
+    ><app-icon name="plus" [size]="18" /> New product</a
+  >
+</div>
+
+<div class="toolbar">
+  <input
+    type="search"
+    placeholder="Search products…"
+    aria-label="Search products"
+    [ngModel]="search()"
+    (ngModelChange)="onSearch($event)"
+  />
+</div>
+
+@if (products.state(); as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading />
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" (retry)="products.reload()" />
+    }
+    @case ('ready') {
+      @if (state.data.items.length === 0) {
+        <app-empty-state icon="box" title="No products found">
+          <a routerLink="/admin/products/new" class="btn btn-primary">Add a product</a>
+        </app-empty-state>
+      } @else {
+        <div class="card table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th class="num">Price</th>
+                <th>Stock</th>
+                <th>Visible</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of state.data.items; track product.id) {
+                <tr [class.inactive]="!product.isActive">
+                  <td>
+                    <div class="name-cell">
+                      <app-product-image
+                        class="thumb"
+                        [name]="product.name"
+                        [imageUrl]="product.imageUrl"
+                        [categoryName]="product.categoryName"
+                      />
+                      <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+                    </div>
+                  </td>
+                  <td>{{ product.categoryName }}</td>
+                  <td class="num">{{ product.price | money }}</td>
+                  <td><app-stock-badge [quantity]="product.stockQuantity" [showCount]="true" /></td>
+                  <td>{{ product.isActive ? 'Yes' : 'Hidden' }}</td>
+                  <td>
+                    <div class="actions">
+                      <a
+                        class="btn btn-ghost btn-icon"
+                        [routerLink]="['/admin/products', product.id, 'edit']"
+                        [attr.aria-label]="'Edit ' + product.name"
+                      >
+                        <app-icon name="edit" [size]="18" />
+                      </a>
+                      <button
+                        type="button"
+                        class="btn btn-ghost btn-icon danger"
+                        (click)="delete(product)"
+                        [attr.aria-label]="'Delete ' + product.name"
+                      >
+                        <app-icon name="trash" [size]="18" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pagination
+          [page]="state.data.page"
+          [totalPages]="state.data.totalPages"
+          (pageChange)="page.set($event)"
+        />
+      }
+    }
+  }
+}

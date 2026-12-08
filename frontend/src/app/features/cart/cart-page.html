@@ -1,0 +1,71 @@
+<h1>Your cart</h1>
+
+@if (cart.isEmpty()) {
+  <app-empty-state
+    icon="cart"
+    title="Your cart is empty"
+    message="Browse the store and add something you like."
+  >
+    <a routerLink="/products" class="btn btn-primary">Start shopping</a>
+  </app-empty-state>
+} @else {
+  <div class="layout">
+    <ul class="lines">
+      @for (line of cart.lines(); track line.productId) {
+        <li class="line">
+          <a [routerLink]="['/products', line.productId]" class="thumb">
+            <app-product-image
+              [name]="line.name"
+              [imageUrl]="line.imageUrl"
+              [categoryName]="line.categoryName"
+            />
+          </a>
+          <div class="details">
+            <a [routerLink]="['/products', line.productId]" class="name">{{ line.name }}</a>
+            <span class="muted">{{ line.unitPrice | money }} each</span>
+          </div>
+          <app-quantity-stepper
+            [value]="line.quantity"
+            [max]="line.maxQuantity"
+            (valueChange)="cart.setQuantity(line.productId, $event)"
+          />
+          <strong class="total">{{ line.unitPrice * line.quantity | money }}</strong>
+          <button
+            type="button"
+            class="btn btn-ghost btn-icon"
+            (click)="cart.remove(line.productId)"
+            [attr.aria-label]="'Remove ' + line.name"
+          >
+            <app-icon name="trash" [size]="18" />
+          </button>
+        </li>
+      }
+    </ul>
+
+    <aside class="summary card">
+      <h2>Order summary</h2>
+      <dl>
+        <div>
+          <dt>Items</dt>
+          <dd>{{ cart.itemCount() }}</dd>
+        </div>
+        <div>
+          <dt>Subtotal</dt>
+          <dd>{{ cart.subtotal() | money }}</dd>
+        </div>
+        <div>
+          <dt>Delivery</dt>
+          <dd class="free">Free</dd>
+        </div>
+        <div class="grand">
+          <dt>Total</dt>
+          <dd>{{ cart.subtotal() | money }}</dd>
+        </div>
+      </dl>
+      <a routerLink="/checkout" class="btn btn-primary btn-lg btn-block">
+        {{ auth.isSignedIn() ? 'Proceed to checkout' : 'Sign in to check out' }}
+      </a>
+      <a routerLink="/products" class="btn btn-ghost btn-block">Continue shopping</a>
+    </aside>
+  </div>
+}
