@@ -91,6 +91,10 @@ frontend/src/app
 Pages load lazily. Data is loaded through one small helper (`createLoader`), so every page
 handles loading, error and retry states the same way.
 
+## How it was built
+
+I designed Mallify and made every technical decision: the Clean Architecture layers, the order and stock rules, the security model and the test strategy. I used AI pair programming (Claude Code) to speed up implementation, and I reviewed and tested all of the code. The CI pipeline builds and tests every change.
+
 ## Getting started
 
 ### Prerequisites
